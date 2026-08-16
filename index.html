@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EchoChain - רשת חיזוי עולמית</title>
+<!-- Tailwind CSS for styling -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- React & ReactDOM -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<!-- Babel for JSX -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-[#090a0f] text-zinc-100 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+function App() {
+const [lang, setLang] = useState('he');
+const [activeTab, setActiveTab] = useState('feed');
+const [isLoggedIn, setIsLoggedIn] = useState(true);
+const [authLoading, setAuthLoading] = useState(false);
+
+const [currentUser, setCurrentUser] = useState({
+name: 'אלכס כהן',
+handle: '@alex_cohen',
+email: 'alex@echochain.io',
+avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&h=200&fit=crop&crop=faces',
+score: 840,
+successRate: '92.4%',
+joinedDate: 'מרץ 2026',
+bio: 'חוקר טכנולוגיה ויזם. מאמין שהעתיד שייך לאנשים שמגבים את המילים שלהם בנתונים.',
+twoFactorAuth: true,
+biometricLogin: true,
+aiDataSharing: false
+});
+
+const [searchQuery, setSearchQuery] = useState('');
+const [selectedCategory, setSelectedCategory] = useState('all');
+
+const [predictions, setPredictions] = useState([
+{
+id: 1,
+author: 'מייקל סילבר',
+handle: '@m_silver',
+avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces',
+category: 'tech',
+text: 'OpenAI תכריז על סוכן אוטונומי מלא שיכול לבצע פעולות פיננסיות עצמאיות עד סוף Q3 2026.',
+targetDate: '2026-09-30',
+createdAt: 'לפני יומיים',
+validations: 1420,
+refutations: 85,
+myVote: null,
+aiAnalysis: 'סוכן AI מנתח רשתות חדשות ועדיין ממתין להודעה רשמית לקראת סוף ספטמבר.',
+commentsCount: 34,
+comments: [
+{ id: 1, user: 'דניאל כהן', text: 'אין סיכוי מבחינת רגולציה בנקאית בשלב הזה', support: false },
+{ id: 2, user: 'שרה לוי', text: 'חד משמעית יקרה, הם כבר בונים את התשתית מאחורי הקלעים', support: true }
+ ]
+},
+{
+id: 2,
+author: 'דנה שוורץ',
+handle: '@dana_markets',
+avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=faces',
+category: 'stocks',
+text: 'מדד S&P 500 יחצה את רף 6,000 הנקודות בטרם תסתיים שנת 2026.',
+targetDate: '2026-12-15',
+createdAt: 'לפני 3 ימים',
+validations: 2150,
+refutations: 430,
+myVote: null,
+aiAnalysis: 'מעקב רציף אחר נתוני הבורסה המרכזיים בארה"ב.',
+commentsCount: 15,
+comments: []
+}
+]);
+
+const [expertHubs] = useState([
+{
+id: 1,
+expertName: 'ד"ר רחל שקד',
+title: 'ראשת תחום מחקר מאקרו-כלכלה',
+subscribers: '4.2k מנויים',
+price: '49/mo',
+avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=faces',
+accuracy: '94.5%'
+}
+ ]);
+
+const [newPredText, setNewPredText] = useState('');
+const [newPredCategory, setNewPredCategory] = useState('tech');
+const [newPredDate, setNewPredDate] = useState('');
+const [activeCommentsId, setActiveCommentsId] = useState(null);
+const [newCommentText, setNewCommentText] = useState('');
+const [commentSupport, setCommentSupport] = useState(true);
+const [toast, setToast] = useState(null);
+
+const showToast = (msg) => {
+setToast(msg);
+setTimeout(() => setToast(null), 2500);
+};
+
+const handleBiometricLogin = () => {
+setAuthLoading(true);
+setTimeout(() => {
+setAuthLoading(false);
+setIsLoggedIn(true);
+setActiveTab('feed');
+showToast(t.biometricSuccess);
+}, 1200);
+};
+
+const translations = {
+he: {
+dir: 'rtl',
+title: 'EchoChain',
+subtitle: 'הדור הבא של רשתות חיזוי והוכחת תוצאה מבוססות AI',
+feed: 'פיד עולמי',
+hubs: 'חדרי מומחים (Hubs)',
+sentiment: 'מפת סנטימנט',
+myProfile: 'הפרופיל שלי',
+securitySettings: 'אבטחה ופרטיות',
+create: 'פרסם תחזית',
+searchPlaceholder: 'חיפוש תחזיות, מומחים או תחומים...',
+targetDate: 'תאריך יעד:',
+validate: 'אימות (מאמין)',
+refute: 'דחייה (לא מאמין)',
+addComment: 'הוסף תגובה לעניין...',
+publishBtn: 'חתום ושגר לבלוקצ׳יין',
+predictionPrompt: 'מה החזון או ההחלטה שלך לעתיד?',
+categoryLabel: 'בחר קטגוריה',
+successRate: 'דיוק היסטורי',
+login: 'התחברות',
+logout: 'התנתק',
+aiOracleStatus: 'סטטוס אימות סוכן AI:',
+sentimentTitle: 'סנטימנט השוק העולמי בזמן אמת',
+sentimentDesc: 'ניתוח אוטומטי של אלפי תחזיות פעילות לפי תחומי עניין',
+all: 'הכל',
+tech: 'טכנולוגיה ו-AI',
+stocks: 'בורסה ופיננסים',
+sports: 'ספורט',
+weather: 'מזג אוויר ואקלים',
+macro: 'מאקרו-כלכלה',
+believers: 'מאמינים',
+opposers: 'מתנגדים',
+support: 'תומך',
+oppose: 'מתנגד',
+send: 'שליחה',
+noResults: 'לא נמצאו תחזיות התואמות את החיפוש',
+quickLogin: 'כניסה מהירה',
+biometricLoginBtn: 'התחברות ביומטרית (Passkey / FaceID)',
+biometricSuccess: 'אימות ביומטרי עבר בהצלחה!',
+linkCopied: 'הקישור הועתק ללוח בהצלחה!',
+joinedHub: 'הצטרפת בהצלחה לחדר הפרטי של',
+justNow: 'עכשיו',
+writePrediction: 'הכנס את התחזית שלך...',
+newPredictionText: 'סוכן ה-AI החל לעקוב אחר מקורות מידע פתוחים.',
+predictionPublished: 'התחזית פורסמה ועוגנה בהצלחה!',
+leadingHubs: 'חדרי מומחים מובילים (Expert Hubs)',
+leadingHubsDesc: 'עקוב אחר אנליסטים וקרנות בעלי דיוק מוכח ברשת',
+accuracyLabel: 'דיוק',
+profileTitle: 'הפרופיל שלי',
+activePredictions: 'תחזיות פעילות',
+credScore: 'ניקוד אמינות',
+joined: 'הצטרף/ה',
+securityTitle: 'מרכז אבטחה ופרטיות',
+securityDesc: 'נהל את אמצעי ההזדהות, המפתחות והרשאות הפרטיות שלך בחשבון',
+twoFactorLabel: 'אימות דו-שלבי (2FA)',
+biometricEnrolledLabel: 'גישה ביומטרית למכשיר זה',
+aiPrivacyLabel: 'אפשר לסוכן ה-AI לסרוק פעילות לניתוח שוק אנונימי',
+encryptionKeyLabel: 'מפתח גיבוי קריפטוגרפי פעיל',
+saveChanges: 'שמור שינויים'
+},
+en: {
+dir: 'ltr',
+title: 'EchoChain',
+subtitle: 'Next-Gen AI-Powered Prediction & Outcome Network',
+feed: 'Global Feed',
+hubs: 'Expert Hubs',
+sentiment: 'Sentiment Map',
+myProfile: 'My Profile',
+securitySettings: 'Security & Privacy',
+create: 'New Prediction',
+searchPlaceholder: 'Search predictions, experts or tags...',
+targetDate: 'Target Date:',
+validate: 'Validate',
+refute: 'Refute',
+addComment: 'Add your take...',
+publishBtn: 'Sign & Anchor to Blockchain',
+predictionPrompt: 'What is your forward-looking decision or prediction?',
+categoryLabel: 'Select Category',
+successRate: 'Historical Accuracy',
+login: 'Login',
+logout: 'Log Out',
+aiOracleStatus: 'AI Oracle Status:',
+sentimentTitle: 'Global Market Sentiment Real-Time',
+sentimentDesc: 'Automated analysis of thousands of active predictions',
+all: 'All',
+tech: 'Tech & AI',
+stocks: 'Stocks & Finance',
+sports: 'Sports',
+weather: 'Weather & Climate',
+macro: 'Macro-Econ',
+believers: 'believe',
+opposers: 'oppose',
+support: 'Support',
+oppose: 'Oppose',
+send: 'Send',
+noResults: 'No predictions match your search',
+quickLogin: 'Quick Login',
+biometricLoginBtn: 'Biometric Login (Passkey / FaceID)',
+biometricSuccess: 'Biometric authentication successful!',
+linkCopied: 'Link copied to clipboard!',
+joinedHub: 'You joined the private hub of',
+justNow: 'Just now',
+writePrediction: 'Enter your prediction...',
+newPredictionText: 'The AI agent has started tracking open information sources.',
+predictionPublished: 'Prediction published and anchored successfully!',
+leadingHubs: 'Leading Expert Hubs',
+leadingHubsDesc: 'Follow analysts and funds with proven network accuracy',
+accuracyLabel: 'Accuracy',
+profileTitle: 'My Profile',
+activePredictions: 'Active Predictions',
+credScore: 'Credibility Score',
+joined: 'Joined',
+securityTitle: 'Security & Privacy Center',
+securityDesc: 'Manage your authentication methods, keys, and privacy permissions',
+twoFactorLabel: 'Two-Factor Authentication (2FA)',
+biometricEnrolledLabel: 'Biometric access on this device',
+aiPrivacyLabel: 'Allow AI agent to scan activity for anonymous market analytics',
+encryptionKeyLabel: 'Active cryptographic backup key',
+saveChanges: 'Save Changes'
+},
+es: {
+dir: 'ltr',
+title: 'EchoChain',
+subtitle: 'Red de Predicción y Resultados Impulsada por IA',
+feed: 'Feed Global',
+hubs: 'Centros de Expertos',
+sentiment: 'Mapa de Sentimiento',
+myProfile: 'Mi Perfil',
+securitySettings: 'Seguridad y Privacidad',
+create: 'Nueva Predicción',
+searchPlaceholder: 'Buscar predicciones, expertos o etiquetas...',
+targetDate: 'Fecha Objetivo:',
+validate: 'Validar',
+refute: 'Refutar',
+addComment: 'Añade tu opinión...',
+publishBtn: 'Firmar y Anclar a Blockchain',
+predictionPrompt: '¿Cuál es tu predicción o decisión de futuro?',
+categoryLabel: 'Seleccionar Categoría',
+successRate: 'Precisión Histórica',
+login: 'Iniciar Sesión',
+logout: 'Cerrar Sesión',
+aiOracleStatus: 'Estado del Oráculo de IA:',
+sentimentTitle: 'Sentimiento del Mercado Global en Tiempo Real',
+sentimentDesc: 'Análisis automatizado de miles de predicciones activas',
+all: 'Todo',
+tech: 'Tecnología e IA',
+stocks: 'Acciones y Finanzas',
+sports: 'Deportes',
+weather: 'Clima y Medio Ambiente',
+macro: 'Macroeconomía',
+believers: 'creyentes',
+opposers: 'opositores',
+support: 'Apoyar',
+oppose: 'Oponerse',
+send: 'Enviar',
+noResults: 'No hay predicciones que coincidan con tu búsqueda',
+quickLogin: 'Acceso Rápido',
+biometricLoginBtn: 'Acceso Biométrico (Passkey / FaceID)',
+biometricSuccess: '¡Autenticación biométrica exitosa!',
+linkCopied: '¡Enlace copiado al portapapeles!',
+joinedHub: 'Te uniste al centro privado de',
+justNow: 'Justo ahora',
+writePrediction: 'Ingresa tu predicción...',
+newPredictionText: 'El agente de IA ha comenzado a rastrear fuentes abiertas.',
+predictionPublished: '¡Predicción publicada y anclada exitosamente!',
+leadingHubs: 'Centros de Expertos Líderes',
+leadingHubsDesc: 'Sigue a analistas y fondos con precisión comprobada',
+accuracyLabel: 'Precisión',
+profileTitle: 'Mi Perfil',
+activePredictions: 'Predicciones Activas',
+credScore: 'Puntuación de Credibilidad',
+joined: 'Se unió',
+securityTitle: 'Centro de Seguridad y Privacidad',
+securityDesc: 'Gestiona tus métodos de autenticación, claves y permisos',
+twoFactorLabel: 'Autenticación de Dos Factores (2FA)',
+biometricEnrolledLabel: 'Acceso biométrico en este dispositivo',
+aiPrivacyLabel: 'Permitir escaneo de IA para análisis de mercado anónimo',
+encryptionKeyLabel: 'Clave criptográfica de respaldo activa',
+saveChanges: 'Guardar Cambios'
+},
+fr: {
+dir: 'ltr',
+title: 'EchoChain',
+subtitle: 'Réseau de Prédiction et de Résultats Propulsé par IA',
+feed: 'Fil Global',
+hubs: 'Hubs d'Experts',
+sentiment: 'Carte de Sentiment',
+myProfile: 'Mon Profil',
+securitySettings: 'Sécurité et Confidentialité',
+create: 'Nouvelle Prédiction',
+searchPlaceholder: 'Rechercher des prédictions, experts ou tags...',
+targetDate: 'Date Cible :',
+validate: 'Valider',
+refute: 'Réfuter',
+addComment: 'Ajoutez votre avis...',
+publishBtn: 'Signer et Ancrer sur la Blockchain',
+predictionPrompt: 'Quelle est votre vision ou décision pour l'avenir ?',
+categoryLabel: 'Sélectionner une Catégorie',
+successRate: 'Précision Historique',
+login: 'Connexion',
+logout: 'Déconnexion',
+aiOracleStatus: 'Statut de l'Oracle IA :',
+sentimentTitle: 'Sentiment du Marché Mondial en Temps Réel',
+sentimentDesc: 'Analyse automatisée de milliers de prédictions actives',
+all: 'Tout',
+tech: 'Technologie & IA',
+stocks: 'Bourse & Finance',
+sports: 'Sports',
+weather: 'Météo & Climat',
+macro: 'Macro-Économie',
+believers: 'convaincus',
+opposers: 'opposants',
+support: 'Soutenir',
+oppose: 'S'opposer',
+send: 'Envoyer',
+noResults: 'Aucune prédiction ne correspond à votre recherche',
+quickLogin: 'Connexion Rapide',
+biometricLoginBtn: 'Connexion Biométrique (Passkey / FaceID)',
+biometricSuccess: 'Authentification biométrique réussie !',
+linkCopied: 'Lien copié dans le presse-papier !',
+joinedHub: 'Vous avez rejoint le hub privé de',
+justNow: 'À l'instant',
+writePrediction: 'Entrez votre prédiction...',
+newPredictionText: 'L'agent IA a commencé à suivre des sources ouvertes.',
+predictionPublished: 'Prédiction publiée et ancrée avec succès !',
+leadingHubs: 'Hubs d'Experts Majeurs',
+leadingHubsDesc: 'Suivez des analystes et fonds aux résultats prouvés',
+accuracyLabel: 'Précision',
+profileTitle: 'Mon Profil',
+activePredictions: 'Prédictions Actives',
+credScore: 'Score de Crédibilité',
+joined: 'Inscrit en',
+securityTitle: 'Centre de Sécurité et Confidentialité',
+securityDesc: 'Gérez vos méthodes d'authentification et clés de chiffrement',
+twoFactorLabel: 'Authentification à Deux Facteurs (2FA)',
+biometricEnrolledLabel: 'Accès biométrique sur cet appareil',
+aiPrivacyLabel: 'Permettre à l'IA d'analyser l'activité de marché anonyme',
+encryptionKeyLabel: 'Clé de sauvegarde cryptographique active',
+saveChanges: 'Enregistrer les Modifications'
+},
+de: {
+dir: 'ltr',
+title: 'EchoChain',
+subtitle: 'KI-gestütztes Prognose- und Ergebnisnetzwerk der nächsten Generation',
+feed: 'Globaler Feed',
+hubs: 'Experten-Hubs',
+sentiment: 'Stimmungs-Karte',
+myProfile: 'Mein Profil',
+securitySettings: 'Sicherheit & Datenschutz',
+create: 'Neue Prognose',
+searchPlaceholder: 'Prognosen, Experten oder Tags suchen...',
+targetDate: 'Zieldatum:',
+validate: 'Bestätigen',
+refute: 'Widerlegen',
+addComment: 'Fügen Sie Ihren Beitrag hinzu...',
+publishBtn: 'Signieren & in Blockchain verankern',
+predictionPrompt: 'Was ist Ihre zukunftsweisende Entscheidung?',
+categoryLabel: 'Kategorie auswählen',
+successRate: 'Historische Genauigkeit',
+login: 'Anmelden',
+logout: 'Abmelden',
+aiOracleStatus: 'KI-Orakel Status:',
+sentimentTitle: 'Globale Marktstimmung in Echtzeit',
+sentimentDesc: 'Automatisierte Analyse tausender aktiver Prognosen',
+all: 'Alle',
+tech: 'Technologie & KI',
+stocks: 'Aktien & Finanzen',
+sports: 'Sport',
+weather: 'Wetter & Klima',
+macro: 'Makroökonomie',
+believers: 'Befürworter',
+opposers: 'Gegner',
+support: 'Unterstützen',
+oppose: 'Ablehnen',
+send: 'Senden',
+noResults: 'Keine passenden Prognosen gefunden',
+quickLogin: 'Schnell-Login',
+biometricLoginBtn: 'Biometrischer Login (Passkey / FaceID)',
+biometricSuccess: 'Biometrische Authentifizierung erfolgreich!',
+linkCopied: 'Link in die Zwischenablage kopiert!',
+joinedHub: 'Du bist dem privaten Hub beigetreten von',
+justNow: 'Gerade eben',
+writePrediction: 'Geben Sie Ihre Prognose ein...',
+newPredictionText: 'Der KI-Agent hat begonnen, offene Quellen zu verfolgen.',
+predictionPublished: 'Prognose erfolgreich veröffentlicht und verankert!',
+leadingHubs: 'Führende Experten-Hubs',
+leadingHubsDesc: 'Folgen Sie Analysten mit bewährter Netzwerkgenauigkeit',
+accuracyLabel: 'Genauigkeit',
+profileTitle: 'Mein Profil',
+activePredictions: 'Aktive Prognosen',
+credScore: 'Glaubwürdigkeits-Score',
+joined: 'Beigetreten',
+securityTitle: 'Sicherheits- & Datenschutzzentrum',
+securityDesc: 'Verwalten Sie Ihre Authentifizierungsmethoden und Schlüssel',
+twoFactorLabel: 'Zwei-Faktor-Authentifizierung (2FA)',
+biometricEnrolledLabel: 'Biometrischer Zugriff auf diesem Gerät',
+aiPrivacyLabel: 'KI-Agenten das Scannen für anonyme Marktanalysen erlauben',
+encryptionKeyLabel: 'Aktiver kryptografischer Sicherungsschlüssel',
+saveChanges: 'Änderungen speichern'
+},
+ar: {
+dir: 'rtl',
+title: 'EchoChain',
+subtitle: 'الجيل القادم من شبكات التنبؤ والنتائج المدعومة بالذكاء الاصطناعي',
+feed: 'الخلاصة العالمية',
+hubs: 'غرف الخبراء',
+sentiment: 'خريطة المشاعر',
+myProfile: 'ملفي الشخصي',
+securitySettings: 'الأمان والخصوصية',
+create: 'انشر توقعاً',
+searchPlaceholder: 'البحث عن التوقعات أو الخبراء أو الوسوم...',
+targetDate: 'تاريخ الاستحقاق:',
+validate: 'تأكيد (أؤمن)',
+refute: 'دحض (لا أؤمن)',
+addComment: 'أضف تعليقك...',
+publishBtn: 'وقع وارسِل إلى بلوكتشين',
+predictionPrompt: 'ما هي رؤيتك أو قرارك المستقبلي؟',
+categoryLabel: 'اختر الفئة',
+successRate: 'الدقة التاريخية',
+login: 'تسجيل الدخول',
+logout: 'تسجيل الخروج',
+aiOracleStatus: 'حالة محقق الذكاء الاصطناعي:',
+sentimentTitle: 'مشاعر السوق العالمية في الوقت الفعلي',
+sentimentDesc: 'تحليل تلقائي لآلاف التوقعات النشطة حسب المجالات',
+all: 'الكل',
+tech: 'التكنولوجيا والذكاء الاصطناعي',
+stocks: 'الأسهم والماليات',
+sports: 'الرياضة',
+weather: 'الطقس والمناخ',
+macro: 'الاقتصاد الكلي',
+believers: 'المؤمنون',
+opposers: 'المعارضون',
+support: 'دعم',
+oppose: 'معارضة',
+send: 'إرسال',
+noResults: 'لم يتم العثور على توقعات تطابق بحثك',
+quickLogin: 'تسجيل دخول سريع',
+biometricLoginBtn: 'تسجيل دخول بيومتري (بصمة الوجه / الإصبع)',
+biometricSuccess: 'تم التحقق البيومتري بنجاح!',
+linkCopied: 'تم نسخ الرابط إلى الحافظة بنجاح!',
+joinedHub: 'لقد انضممت بنجاح إلى الغرفة الخاصة لـ',
+justNow: 'الآن',
+writePrediction: 'أدخل توقعك هنا...',
+newPredictionText: 'بدأ وكيل الذكاء الاصطناعي في تتبع مصادر المعلومات المفتوحة.',
+predictionPublished: 'تم نشر التوقعات وتثبيتها بنجاح!',
+leadingHubs: 'غرف الخبراء الرائدة',
+leadingHubsDesc: 'تابع المحللين والصناديق ذات الدقة المثبتة في الشبكة',
+accuracyLabel: 'الدقة',
+profileTitle: 'ملفي الشخصي',
+activePredictions: 'التوقعات النشطة',
+credScore: 'نقاط المصداقية',
+joined: 'انضم في',
+securityTitle: 'مركز الأمان والخصوصية',
+securityDesc: 'إدارة طرق المصادقة والمفاتيح وأذونات الخصوصية لحسابك',
+twoFactorLabel: 'المصادقة الثنائية (2FA)',
+biometricEnrolledLabel: 'الوصول البيومتري على هذا الجهاز',
+aiPrivacyLabel: 'السماح لوكيل الذكاء الاصطناعي بتحليل النشاط لسوق مجهول',
+encryptionKeyLabel: 'مفتاح النسخ الاحتياطي المشفر النشط',
+saveChanges: 'حفظ التغييرات'
+},
+zh: {
+dir: 'ltr',
+title: 'EchoChain',
+subtitle: '下一代人工智能驱动的预测与结果验证网络',
+feed: '全球动态',
+hubs: '专家中心',
+sentiment: '市场情绪图',
+myProfile: '我的主页',
+securitySettings: '安全与隐私',
+create: '发布预测',
+searchPlaceholder: '搜索预测、专家或标签...',
+targetDate: '目标日期：',
+validate: '验证（看好）',
+refute: '驳回（看空）',
+addComment: '添加您的看法...',
+publishBtn: '签名并锚定至区块链',
+predictionPrompt: '您对未来的预测或决策是什么？',
+categoryLabel: '选择分类',
+successRate: '历史准确率',
+login: '登录',
+logout: '退出登录',
+aiOracleStatus: 'AI 验证状态：',
+sentimentTitle: '实时全球市场情绪',
+sentimentDesc: '按兴趣领域对数千个活跃预测进行自动化分析',
+all: '全部',
+tech: '科技与AI',
+stocks: '股市与金融',
+sports: '体育',
+weather: '天气与气候',
+macro: '宏观经济',
+believers: '看好者',
+opposers: '反对者',
+support: '支持',
+oppose: '反对',
+send: '发送',
+noResults: '未找到符合搜索条件的预测',
+quickLogin: '快捷登录',
+biometricLoginBtn: '生物识别登录 (Passkey / FaceID)',
+biometricSuccess: '生物识别验证成功！',
+linkCopied: '链接已复制到剪贴板！',
+joinedHub: '您已成功加入专属中心：',
+justNow: '刚刚',
+writePrediction: '请输入您的预测内容...',
+newPredictionText: 'AI代理已开始追踪开源信息源。',
+predictionPublished: '预测发布并成功上链锚定！',
+leadingHubs: '领先专家中心',
+leadingHubsDesc: '关注网络中准确率经实践检验的分析师与基金',
+accuracyLabel: '准确率',
+profileTitle: '我的主页',
+activePredictions: '活跃预测',
+credScore: '信誉评分',
+joined: '加入于',
+securityTitle: '安全与隐私中心',
+securityDesc: '管理您的身份验证方式、密钥及隐私权限',
+twoFactorLabel: '双重身份验证 (2FA)',
+biometricEnrolledLabel: '本设备的生物识别访问权限',
+aiPrivacyLabel: '允许AI代理扫描活动以用于匿名市场分析',
+encryptionKeyLabel: '当前活跃的加密备份密钥',
+saveChanges: '保存更改'
+},
+ja: {
+dir: 'ltr',
+title: 'EchoChain',
+subtitle: '次世代AI駆動型予測・結果証明ネットワーク',
+feed: 'グローバルフィード',
+hubs: 'エキスパートハブ',
+sentiment: 'センチメントマップ',
+myProfile: 'マイプロファイル',
+securitySettings: 'セキュリティとプライバシー',
+create: '予測を投稿',
+searchPlaceholder: '予測、専門家、タグを検索...',
+targetDate: '目標日時:',
+validate: '支持（賛成）',
+refute: '否定（反対）',
+addComment: '意見を追加...',
+publishBtn: '署名してブロックチェーンにアンカー',
+predictionPrompt: 'あなたの未来に対するビジョンや決断は何ですか？',
+categoryLabel: 'カテゴリを選択',
+successRate: '過去の正確性',
+login: 'ログイン',
+logout: 'ログアウト',
+aiOracleStatus: 'AIオラクル検証ステータス:',
+sentimentTitle: 'リアルタイムグローバル市場センチメント',
+sentimentDesc: '何千ものアクティブな予測の自動分析',
+all: 'すべて',
+tech: 'テクノロジー & AI',
+stocks: '株式 & 金融',
+sports: 'スポーツ',
+weather: '気象 & 気候',
+macro: 'マクロ経済',
+believers: '支持者',
+opposers: '反対者',
+support: '支持',
+oppose: '反対',
+send: '送信',
+noResults: '一致する予測が見つかりませんでした',
+quickLogin: 'クイックログイン',
+biometricLoginBtn: '生体認証ログイン (Passkey / FaceID)',
+biometricSuccess: '生体認証に成功しました！',
+linkCopied: 'リンクをクリップボードにコピーしました！',
+joinedHub: 'プライベートハブに参加しました:',
+justNow: 'たった今',
+writePrediction: '予測を入力してください...',
+newPredictionText: 'AIエージェントがオープンソース情報の追跡を開始しました。',
+predictionPublished: '予測が公開され、正常にアンカーされました！',
+leadingHubs: '主要エキスパートハブ',
+leadingHubsDesc: '実績のあるネットワーク精度を持つアナリストをフォロー',
+accuracyLabel: '正確性',
+profileTitle: 'マイプロファイル',
+activePredictions: 'アクティブな予測',
+credScore: '信頼スコア',
+joined: '登録日',
+securityTitle: 'セキュリティ & プライバシーセンター',
+securityDesc: '認証方法、鍵、プライバシー権限の管理',
+twoFactorLabel: '二要素認証 (2FA)',
+biometricEnrolledLabel: 'このデバイスでの生体認証アクセス',
+aiPrivacyLabel: '匿名市場分析のためのAI活動スキャンを許可する',
+encryptionKeyLabel: 'アクティブな暗号化バックアップキー',
+saveChanges: '変更を保存'
+}
+};
+
+const t = translations[lang] || translations.en;
+const isRtl = t.dir === 'rtl';
+
+useEffect(() => {
+if (window.lucide) {
+window.lucide.createIcons();
+}
+}, [activeTab, lang]);
+
+const handleVote = (id, type) => {
+if (!isLoggedIn) { setActiveTab('auth'); return; }
+setPredictions(predictions.map(p => {
+if (p.id === id) {
+if (p.myVote === type) return p;
+let validations = p.validations;
+let refutations = p.refutations;
+if (p.myVote === 'validate') validations--;
+if (p.myVote === 'refute') refutations--;
+if (type === 'validate') validations++;
+if (type === 'refute') refutations++;
+return { ...p, validations, refutations, myVote: type };
+}
+return p;
+}));
+};
+
+const handleCreatePrediction = (e) => {
+e.preventDefault();
+if (!newPredText || !newPredDate) return;
+const newObj = {
+id: Date.now(),
+author: currentUser.name,
+handle: currentUser.handle,
+avatar: currentUser.avatar,
+category: newPredCategory,
+text: newPredText,
+targetDate: newPredDate,
+createdAt: t.justNow,
+validations: 1,
+refutations: 0,
+myVote: 'validate',
+aiAnalysis: t.newPredictionText,
+commentsCount: 0,
+comments: []
+};
+setPredictions([newObj, ...predictions]);
+setNewPredText('');
+setNewPredDate('');
+setNewPredCategory('tech');
+setActiveTab('feed');
+showToast(t.predictionPublished);
+};
+
+const handleAddComment = (predId) => {
+if (!newCommentText.trim()) return;
+if (!isLoggedIn) { setActiveTab('auth'); return; }
+setPredictions(predictions.map(p => {
+if (p.id === predId) {
+const newC = { id: Date.now(), user: currentUser.name, text: newCommentText, support: commentSupport };
+return { ...p, commentsCount: p.commentsCount + 1, comments: [newC, ...p.comments] };
+}
+return p;
+}));
+setNewCommentText('');
+setCommentSupport(true);
+};
+
+const filteredPredictions = predictions.filter(p => {
+const q = searchQuery.toLowerCase();
+const matchesSearch = p.text.toLowerCase().includes(q) || p.author.toLowerCase().includes(q) || p.handle.toLowerCase().includes(q);
+const matchesCat = selectedCategory === 'all' || p.category === selectedCategory;
+return matchesSearch && matchesCat;
+});
+
+return (
+<div dir={isRtl ? 'rtl' : 'ltr'} className="min-h-screen bg-[#090a0f] text-zinc-100 font-sans antialiased">
+<div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+<div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[160px]"></div>
+<div className="absolute top-1/3 -right-40 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[160px]"></div>
+</div>
+
+{toast && (
+<div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 border border-amber-500/50 text-amber-200 text-xs font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5">
+✓ {toast}
+</div>
+)}
+
+<div className="relative z-10 max-w-4xl mx-auto px-4 py-6 flex flex-col min-h-screen">
+<header className="flex items-center justify-between pb-5 border-b border-zinc-800/80 mb-6 backdrop-blur-xl sticky top-0 bg-[#090a0f]/80 z-30 pt-3">
+<div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('feed')}>
+<div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 flex items-center justify-center shadow-lg text-zinc-950 font-black text-2xl">
+E
+</div>
+<div>
+<h1 className="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-zinc-100 to-amber-400 bg-clip-text text-transparent">
+{t.title}
+</h1>
+<p className="text-xs text-zinc-400 font-medium hidden sm:block">{t.subtitle}</p>
+</div>
+</div>
+
+<div className="flex items-center gap-3">
+<div className="relative flex items-center bg-zinc-900/90 border border-zinc-700/80 rounded-xl px-3 py-1.5 shadow-inner">
+<select
+value={lang}
+onChange={(e) => setLang(e.target.value)}
+className="bg-transparent text-xs text-zinc-100 font-semibold focus:outline-none cursor-pointer"
+>
+<option value="he" className="bg-zinc-900 text-white">עברית (HE)</option>
+<option value="en" className="bg-zinc-900 text-white">English (EN)</option>
+<option value="es" className="bg-zinc-900 text-white">Español (ES)</option>
+<option value="fr" className="bg-zinc-900 text-white">Français (FR)</option>
+<option value="de" className="bg-zinc-900 text-white">Deutsch (DE)</option>
+<option value="ar" className="bg-zinc-900 text-white">العربية (AR)</option>
+<option value="zh" className="bg-zinc-900 text-white">中文 (ZH)</option>
+<option value="ja" className="bg-zinc-900 text-white">日本語 (JA)</option>
+</select>
+</div>
+
+{isLoggedIn ? (
+<div
+onClick={() => setActiveTab('profile')}
+className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-2xl border border-zinc-700/80 bg-zinc-900/90 cursor-pointer shadow-md"
+>
+<span className="text-xs font-bold text-zinc-100 hidden sm:inline">{currentUser.name}</span>
+<img src={currentUser.avatar} alt="User" className="w-7 h-7 rounded-full object-cover border border-amber-400/50" />
+</div>
+) : (
+<button
+onClick={() => setActiveTab('auth')}
+className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold shadow-lg"
+>
+{t.login}
+</button>
+)}
+</div>
+</header>
+
+<nav className="flex items-center justify-between bg-zinc-900/60 p-1.5 rounded-2xl border border-zinc-800 mb-6 backdrop-blur-md shadow-xl overflow-x-auto">
+<div className="flex items-center gap-1.5 w-full min-w-max">
+<button onClick={() => setActiveTab('feed')} className={px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${activeTab === 'feed' ? 'bg-zinc-800 text-white border border-zinc-700' : 'text-zinc-400 hover:text-zinc-200'}}&gt; {t.feed} &lt;/button&gt; &lt;button onClick={() =&gt; setActiveTab('hubs')} className={px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${activeTab === 'hubs' ? 'bg-zinc-800 text-white border border-zinc-700' : 'text-zinc-400 hover:text-zinc-200'}}>
+{t.hubs}
+</button>
+<button onClick={() => setActiveTab('sentiment')} className={px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${activeTab === 'sentiment' ? 'bg-zinc-800 text-white border border-zinc-700' : 'text-zinc-400 hover:text-zinc-200'}}&gt; {t.sentiment} &lt;/button&gt; &lt;button onClick={() =&gt; isLoggedIn ? setActiveTab('create') : setActiveTab('auth')} className={px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${activeTab === 'create' ? 'bg-zinc-800 text-white border border-zinc-700' : 'text-zinc-400 hover:text-zinc-200'}}>
+{t.create}
+</button>
+<button onClick={() => isLoggedIn ? setActiveTab('profile') : setActiveTab('auth')} className={px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${activeTab === 'profile' ? 'bg-zinc-800 text-white border border-zinc-700' : 'text-zinc-400 hover:text-zinc-200'}}&gt; {t.myProfile} &lt;/button&gt; &lt;button onClick={() =&gt; isLoggedIn ? setActiveTab('security') : setActiveTab('auth')} className={px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${activeTab === 'security' ? 'bg-zinc-800 text-white border border-zinc-700' : 'text-zinc-400 hover:text-zinc-200'}}>
+{t.securitySettings}
+</button>
+</div>
+</nav>
+
+<main className="flex-1 pb-16">
+{activeTab === 'feed' && (
+<div className="space-y-5">
+<div className="space-y-3">
+<div className="relative">
+<input
+type="text"
+value={searchQuery}
+onChange={(e) => setSearchQuery(e.target.value)}
+placeholder={t.searchPlaceholder}
+className={w-full bg-zinc-900/80 border border-zinc-700/80 rounded-2xl py-3 text-xs sm:text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-amber-400 px-4}
+/>
+</div>
+
+<div className="flex items-center gap-2 overflow-x-auto pb-2">
+{[
+{ id: 'all', label: t.all },
+{ id: 'tech', label: t.tech },
+{ id: 'stocks', label: t.stocks },
+{ id: 'sports', label: t.sports },
+{ id: 'weather', label: t.weather },
+{ id: 'macro', label: t.macro },
+ ].map((cat) => (
+<button
+key={cat.id}
+onClick={() => setSelectedCategory(cat.id)}
+className={px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${selectedCategory === cat.id ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-md' : 'bg-zinc-900/80 text-zinc-300 border-zinc-700 hover:border-zinc-500'}`}
+>
+{cat.label}
+</button>
+))}
+</div>
+</div>
+
+<div className="space-y-5">
+{filteredPredictions.length === 0 && (
+<div className="text-center py-16 text-zinc-400 text-sm bg-zinc-900/40 border border-zinc-800 rounded-3xl">
+{t.noResults}
+</div>
+)}
+{filteredPredictions.map((p) => {
+const totalVotes = p.validations + p.refutations;
+const validatePct = totalVotes > 0 ? Math.round((p.validations / totalVotes) * 100) : 50;
+
+return (
+<div key={p.id} className="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-6 backdrop-blur-xl shadow-xl">
+<div className="flex items-center justify-between mb-4">
+<div className="flex items-center gap-3.5">
+<img src={p.avatar} alt={p.author} className="w-12 h-12 rounded-full object-cover border border-zinc-600 shadow-md" />
+<div>
+<div className="flex items-center gap-2">
+<h3 className="text-sm font-bold text-white">{p.author}</h3>
+<span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold border border-amber-500/30">
+{p.category}
+</span>
+</div>
+<span className="text-xs text-zinc-400">{p.handle} • {p.createdAt}</span>
+</div>
+</div>
+<div className="text-xs text-zinc-300 bg-zinc-800/80 px-3 py-1.5 rounded-xl border border-zinc-700 font-mono">
+{p.targetDate}
+</div>
+</div>
+
+<p className="text-base text-zinc-100 font-semibold leading-relaxed mb-4">
+"{p.text}"
+</p>
+
+<div className="mb-4 bg-amber-500/10 border border-amber-500/30 p-3.5 rounded-2xl">
+<span className="text-xs font-bold text-amber-300 block mb-0.5">{t.aiOracleStatus}</span>
+<p className="text-xs text-zinc-300">{p.aiAnalysis}</p>
+</div>
+
+<div className="mb-4 bg-zinc-950/80 p-4 rounded-2xl border border-zinc-800">
+<div className="flex justify-between text-xs font-bold mb-2">
+<span className="text-emerald-400">{validatePct}% {t.believers}</span>
+<span className="text-rose-400">{100 - validatePct}% {t.opposers}</span>
+</div>
+<div className="w-full h-3 bg-zinc-800 rounded-full overflow-hidden flex">
+<div style={{ width: ``${validatePct}%}} className="bg-emerald-400 h-full"&gt;&lt;/div&gt; &lt;div style={{ width:${100 - validatePct}% }} className="bg-rose-500 h-full"></div>
+</div>
+</div>
+
+<div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+<div className="flex gap-2">
+<button onClick={() => handleVote(p.id, 'validate')} className={px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all${p.myVote === 'validate' ? 'bg-emerald-500 text-zinc-950 font-black' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}}&gt; ✓ {p.validations} &lt;/button&gt; &lt;button onClick={() =&gt; handleVote(p.id, 'refute')} className={px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${p.myVote === 'refute' ? 'bg-rose-500 text-white font-black' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}}>
+✕ {p.refutations}
+</button>
+</div>
+
+<button onClick={() => setActiveCommentsId(activeCommentsId === p.id ? null : p.id)} className="flex items-center gap-1.5 text-xs text-zinc-200 font-semibold px-3.5 py-2 rounded-xl bg-zinc-800 border border-zinc-700">
+💬 {p.commentsCount}
+</button>
+</div>
+
+{activeCommentsId === p.id && (
+<div className="mt-4 pt-4 border-t border-zinc-800 space-y-3">
+{p.comments.map(c => (
+<div key={c.id} className="bg-zinc-950 p-3 rounded-xl border border-zinc-800 text-xs flex justify-between gap-3">
+<div><span className="font-bold text-zinc-200 block mb-0.5">{c.user}</span><p className="text-zinc-300">{c.text}</p></div>
+<span className={shrink-0 font-bold${c.support ? 'text-emerald-400' : 'text-rose-400'}`}>{c.support ? t.support : t.oppose}</span>
+</div>
+))}
+<div className="flex items-center gap-2 pt-1">
+<input
+type="text"
+placeholder={t.addComment}
+value={newCommentText}
+onChange={(e) => setNewCommentText(e.target.value)}
+className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+/>
+<button onClick={() => handleAddComment(p.id)} className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold rounded-xl text-xs">{t.send}</button>
+</div>
+</div>
+)}
+</div>
+);
+})}
+</div>
+</div>
+)}
+
+{activeTab === 'hubs' && (
+<div className="space-y-4">
+<div className="mb-4">
+<h2 className="text-base font-bold text-white">{t.leadingHubs}</h2>
+<p className="text-xs text-zinc-400">{t.leadingHubsDesc}</p>
+</div>
+<div className="grid gap-4">
+{expertHubs.map(hub => (
+<div key={hub.id} className="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-5 flex items-center justify-between gap-4 flex-wrap shadow-xl">
+<div className="flex items-center gap-4">
+<img src={hub.avatar} alt={hub.expertName} className="w-14 h-14 rounded-2xl object-cover border border-amber-400/40" />
+<div>
+<h3 className="text-sm font-bold text-white">{hub.expertName}</h3>
+<p className="text-xs text-zinc-400 mb-1">{hub.title}</p>
+<div className="flex items-center gap-3 text-xs text-zinc-300">
+<span>{hub.subscribers}</span>
+<span>• {t.accuracyLabel}: <strong className="text-emerald-400">{hub.accuracy}</strong></span>
+</div>
+</div>
+</div>
+<button onClick={() => showToast(${t.joinedHub} ${hub.expertName})} className="px-5 py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 text-zinc-950 font-extrabold text-xs rounded-xl shadow-lg">
+{hub.price}
+</button>
+</div>
+))}
+</div>
+</div>
+)}
+
+{activeTab === 'sentiment' && (
+<div className="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-6 space-y-6 shadow-xl">
+<div>
+<h2 className="text-base font-bold text-white mb-1">{t.sentimentTitle}</h2>
+<p className="text-xs text-zinc-400">{t.sentimentDesc}</p>
+</div>
+<div className="space-y-4">
+<div className="bg-zinc-950 p-4 rounded-2xl border border-zinc-800">
+<div className="flex justify-between text-xs font-bold mb-2">
+<span className="text-white">{t.tech}</span>
+<span className="text-emerald-400">84% Bullish</span>
+</div>
+<div className="w-full h-3 bg-zinc-800 rounded-full overflow-hidden">
+<div className="bg-gradient-to-r from-emerald-500 to-amber-400 h-full w-[84%]"></div>
+</div>
+</div>
+</div>
+</div>
+)}
+
+{activeTab === 'create' && (
+<div className="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-6 max-w-2xl mx-auto shadow-xl">
+<h2 className="text-lg font-bold text-white mb-4">{t.create}</h2>
+<form onSubmit={handleCreatePrediction} className="space-y-4">
+<div>
+<label className="text-xs text-zinc-300 font-semibold block mb-1.5">{t.categoryLabel}</label>
+<select value={newPredCategory} onChange={(e) => setNewPredCategory(e.target.value)} className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-amber-400">
+<option value="tech">{t.tech}</option>
+<option value="stocks">{t.stocks}</option>
+<option value="sports">{t.sports}</option>
+<option value="weather">{t.weather}</option>
+<option value="macro">{t.macro}</option>
+</select>
+</div>
+<div>
+<label className="text-xs text-zinc-300 font-semibold block mb-1.5">{t.predictionPrompt}</label>
+<textarea rows="4" placeholder={t.writePrediction} value={newPredText} onChange={(e) => setNewPredText(e.target.value)} className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 text-xs text-white placeholder-zinc-500 resize-none focus:outline-none focus:border-amber-400"></textarea>
+</div>
+<div>
+<label className="text-xs text-zinc-300 font-semibold block mb-1.5">{t.targetDate}</label>
+<input type="date" value={newPredDate} onChange={(e) => setNewPredDate(e.target.value)} required className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-amber-400" />
+</div>
+<button type="submit" className="w-full py-3.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold rounded-2xl text-xs shadow-lg">{t.publishBtn}</button>
+</form>
+</div>
+)}
+
+{activeTab === 'profile' && isLoggedIn && (
+<div className="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-6 max-w-2xl mx-auto space-y-5 shadow-xl">
+<div className="flex items-center gap-4">
+<img src={currentUser.avatar} alt="Profile" className="w-16 h-16 rounded-full border-2 border-amber-400 object-cover shadow-lg" />
+<div>
+<h2 className="text-lg font-bold text-white">{currentUser.name}</h2>
+<p className="text-xs text-zinc-300">{currentUser.handle} • {t.successRate}: <strong className="text-emerald-400">{currentUser.successRate}</strong></p>
+<p className="text-xs text-zinc-400 mt-1">{t.joined} {currentUser.joinedDate}</p>
+</div>
+</div>
+<p className="text-xs text-zinc-300 leading-relaxed border-t border-zinc-800 pt-4">{currentUser.bio}</p>
+</div>
+)}
+
+{activeTab === 'security' && isLoggedIn && (
+<div className="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-6 max-w-2xl mx-auto space-y-6 shadow-xl">
+<div>
+<h2 className="text-lg font-bold text-white mb-1">{t.securityTitle}</h2>
+<p className="text-xs text-zinc-400">{t.securityDesc}</p>
+</div>
+<button onClick={() => showToast('הגדרות האבטחה נשמרו בהצלחה!')} className="w-full py-3.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold rounded-2xl text-xs shadow-lg">
+{t.saveChanges}
+</button>
+</div>
+)}
+
+{activeTab === 'auth' && (
+<div className="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-6 max-w-md mx-auto text-center shadow-xl space-y-5">
+<div>
+<h2 className="text-lg font-bold text-white mb-2">{t.login}</h2>
+<p className="text-xs text-zinc-400">{t.subtitle}</p>
+</div>
+<div className="space-y-3 pt-2">
+<button onClick={handleBiometricLogin} disabled={authLoading} className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-zinc-950 font-extrabold rounded-2xl text-xs shadow-lg">
+{authLoading ? 'מאמת ביומטריה...' : t.biometricLoginBtn}
+</button>
+</div>
+</div>
+)}
+</main>
+</div>
+</div>
+);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
